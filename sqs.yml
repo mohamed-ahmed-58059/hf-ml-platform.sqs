@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: SQS queue for hf-ml-platform cache invalidation events
+
+Resources:
+
+  CacheInvalidationQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: hf-ml-platform-cache-invalidation
+      MessageRetentionPeriod: 3600
+      VisibilityTimeout: 30
+
+  QueueUrlParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /hf-ml-platform/sqs/cache-invalidation/url
+      Type: String
+      Value: !GetAtt CacheInvalidationQueue.QueueUrl
+
+  QueueArnParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /hf-ml-platform/sqs/cache-invalidation/arn
+      Type: String
+      Value: !GetAtt CacheInvalidationQueue.Arn
+
+Outputs:
+  QueueUrl:
+    Value: !GetAtt CacheInvalidationQueue.QueueUrl
+    Export:
+      Name: HfMlPlatformCacheInvalidationQueueUrl
+
+  QueueArn:
+    Value: !GetAtt CacheInvalidationQueue.Arn
+    Export:
+      Name: HfMlPlatformCacheInvalidationQueueArn
