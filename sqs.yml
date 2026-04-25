@@ -10,6 +10,24 @@ Resources:
       MessageRetentionPeriod: 3600
       VisibilityTimeout: 30
 
+  CacheInvalidationQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref CacheInvalidationQueue
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowSnsToSendMessages
+            Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action: sqs:SendMessage
+            Resource: !GetAtt CacheInvalidationQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Sub arn:aws:sns:us-east-1:${AWS::AccountId}:hf-ml-platform-cache-invalidation
+
   QueueUrlParameter:
     Type: AWS::SSM::Parameter
     Properties:
